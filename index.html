@@ -4,131 +4,149 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Operasional - GIVI Point Radio Dalam</title>
-    <!-- Tailwind CSS untuk tata letak modern & responsif -->
-    <script src="https://tailwindcss.com"></script>
-    <!-- Chart.js untuk grafik interaktif -->
     <script src="https://jsdelivr.net"></script>
-</head>
-<body class="bg-slate-100 text-slate-800 font-sans">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: #f1f5f9; color: #1e293b; line-height: 1.5; }
+        
+        /* Header */
+        header { background-color: #b91c1c; color: #ffffff; padding: 16px 24px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .header-container { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .header-title h1 { font-size: 20px; font-weight: 700; letter-spacing: 0.5px; }
+        .header-title p { font-size: 12px; color: #fecaca; }
+        .periode-badge { background-color: #991b1b; padding: 6px 14px; border-radius: 8px; font-size: 13px; }
 
-    <!-- Header / Navbar -->
-    <header class="bg-red-700 text-white shadow-md">
-        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center">
-            <div>
-                <h1 class="text-xl font-bold tracking-wide">GIVI POINT RADIO DALAM</h1>
-                <p class="text-xs text-red-100">Internal Store Performance & Operations Dashboard</p>
+        /* Main Container */
+        main { max-width: 1200px; margin: 24px auto; padding: 0 16px; display: flex; flex-direction: column; gap: 24px; }
+
+        /* Grid 4 Kartu KPI */
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+        .card { background: #ffffff; padding: 20px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+        .kpi-card { border-left: 5px solid #dc2626; }
+        .kpi-card.blue { border-left-color: #2563eb; }
+        .kpi-card.amber { border-left-color: #f59e0b; }
+        .kpi-card.green { border-left-color: #10b981; }
+        .kpi-label { font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: 700; }
+        .kpi-value { font-size: 24px; font-weight: 700; margin: 6px 0; color: #0f172a; }
+        .kpi-sub { font-size: 12px; color: #64748b; }
+        .text-up { color: #059669; font-weight: 600; }
+
+        /* Section Grafik & Checklist */
+        .mid-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+        @media (max-width: 850px) { .mid-grid { grid-template-columns: 1fr; } }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .section-title { font-size: 16px; font-weight: 700; color: #334155; }
+        .tag { background: #f1f5f9; color: #475569; font-size: 11px; padding: 4px 10px; border-radius: 6px; font-weight: 600; }
+
+        /* Checklist */
+        .checklist-item { display: flex; align-items: center; gap: 10px; background: #f8fafc; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; font-size: 13px; cursor: pointer; }
+        .checklist-item:hover { background: #f1f5f9; }
+        .checklist-item input { accent-color: #dc2626; width: 16px; height: 16px; }
+
+        /* Tabel Karyawan */
+        .table-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+        .btn-red { background: #dc2626; color: #fff; text-decoration: none; font-size: 12px; font-weight: 600; padding: 8px 16px; border-radius: 8px; }
+        .btn-red:hover { background: #b91c1c; }
+        .table-wrapper { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
+        th { background: #f8fafc; color: #64748b; font-size: 11px; text-transform: uppercase; padding: 12px 16px; border-bottom: 1px solid #e2e8f0; }
+        td { padding: 14px 16px; border-bottom: 1px solid #f1f5f9; }
+        tr:hover { background: #f8fafc; }
+        .badge { padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+        .badge-green { background: #d1fae5; color: #065f46; }
+        .badge-amber { background: #fef3c7; color: #92400e; }
+        .badge-red { background: #fee2e2; color: #991b1b; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-container">
+            <div class="header-title">
+                <h1>GIVI POINT RADIO DALAM</h1>
+                <p>Internal Store Performance & Operations Dashboard</p>
             </div>
-            <div class="mt-2 sm:mt-0 text-sm bg-red-800 px-3 py-1.5 rounded-lg">
-                Periode: <span id="current-month" class="font-semibold">Desember 2026</span>
+            <div class="periode-badge">
+                Periode: <strong>Desember 2026</strong>
             </div>
         </div>
     </header>
 
-    <!-- Main Content -->
-    <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
-
-        <!-- Ringkasan KPI Utama (4 Kartu) -->
-        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="bg-white p-5 rounded-xl shadow-sm border-l-4 border-red-600">
-                <p class="text-xs text-slate-500 uppercase font-semibold">Omzet Bulan Ini</p>
-                <p class="text-2xl font-bold mt-1">Rp 185.400.000</p>
-                <p class="text-xs text-emerald-600 mt-2 font-medium">▲ 82% dari target (Rp 225 Jt)</p>
+    <main>
+        <!-- 4 Kartu KPI -->
+        <section class="kpi-grid">
+            <div class="card kpi-card">
+                <div class="kpi-label">Omzet Bulan Ini</div>
+                <div class="kpi-value">Rp 185.400.000</div>
+                <div class="kpi-sub text-up">▲ 82% dari target (Rp 225 Jt)</div>
             </div>
-
-            <div class="bg-white p-5 rounded-xl shadow-sm border-l-4 border-blue-600">
-                <p class="text-xs text-slate-500 uppercase font-semibold">Total Unit Terpasang</p>
-                <p class="text-2xl font-bold mt-1">142 Motor</p>
-                <p class="text-xs text-slate-500 mt-2">Box: 98 | Bracket: 115</p>
+            <div class="card kpi-card blue">
+                <div class="kpi-label">Total Unit Terpasang</div>
+                <div class="kpi-value">142 Motor</div>
+                <div class="kpi-sub">Box: 98 | Bracket: 115</div>
             </div>
-
-            <div class="bg-white p-5 rounded-xl shadow-sm border-l-4 border-amber-500">
-                <p class="text-xs text-slate-500 uppercase font-semibold">Konversi Chat WA -> Toko</p>
-                <p class="text-2xl font-bold mt-1">34.5%</p>
-                <p class="text-xs text-emerald-600 mt-2 font-medium">▲ +4.2% vs bulan lalu</p>
+            <div class="card kpi-card amber">
+                <div class="kpi-label">Konversi Chat WA -> Toko</div>
+                <div class="kpi-value">34.5%</div>
+                <div class="kpi-sub text-up">▲ +4.2% vs bulan lalu</div>
             </div>
-
-            <div class="bg-white p-5 rounded-xl shadow-sm border-l-4 border-emerald-600">
-                <p class="text-xs text-slate-500 uppercase font-semibold">Skor Kepatuhan SOP</p>
-                <p class="text-2xl font-bold mt-1">96%</p>
-                <p class="text-xs text-slate-500 mt-2">0 Komplain instalasi minggu ini</p>
+            <div class="card kpi-card green">
+                <div class="kpi-label">Skor Kepatuhan SOP</div>
+                <div class="kpi-value">96%</div>
+                <div class="kpi-sub">0 Komplain instalasi minggu ini</div>
             </div>
         </section>
 
-        <!-- Grafik & Checklist Operasional -->
-        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            
-            <!-- Grafik Pencapaian Karyawan (2 Kolom) -->
-            <div class="bg-white p-6 rounded-xl shadow-sm lg:col-span-2">
-                <div class="flex justify-between items-center mb-4">
-                    <h2 class="text-base font-bold text-slate-700">Pencapaian Target Sales & Mekanik</h2>
-                    <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded">Update Harian</span>
+        <!-- Grafik & Checklist -->
+        <section class="mid-grid">
+            <div class="card">
+                <div class="section-header">
+                    <h2 class="section-title">Pencapaian Target Sales & Mekanik</h2>
+                    <span class="tag">Update Harian</span>
                 </div>
-                <div class="h-64">
+                <div style="height: 250px;">
                     <canvas id="staffChart"></canvas>
                 </div>
             </div>
 
-            <!-- Checklist Operasional Harian (1 Kolom) -->
-            <div class="bg-white p-6 rounded-xl shadow-sm">
-                <h2 class="text-base font-bold text-slate-700 mb-1">Checklist Operasional Toko</h2>
-                <p class="text-xs text-slate-400 mb-4">Pantauan standar harian store manager</p>
-                
-                <div class="space-y-3 text-sm" id="checklist-container">
-                    <label class="flex items-center space-x-3 p-2.5 rounded-lg bg-slate-50 hover:bg-slate-100 cursor-pointer">
-                        <input type="checkbox" checked class="w-4 h-4 text-red-600 rounded">
-                        <span>Opening & Briefing Pagi (09:00)</span>
-                    </label>
-                    <label class="flex items-center space-x-3 p-2.5 rounded-lg bg-slate-50 hover:bg-slate-100 cursor-pointer">
-                        <input type="checkbox" checked class="w-4 h-4 text-red-600 rounded">
-                        <span>Cek Kebersihan Display Box & POSM</span>
-                    </label>
-                    <label class="flex items-center space-x-3 p-2.5 rounded-lg bg-slate-50 hover:bg-slate-100 cursor-pointer">
-                        <input type="checkbox" class="w-4 h-4 text-red-600 rounded">
-                        <span>Stock Opname Harian Fast-Moving</span>
-                    </label>
-                    <label class="flex items-center space-x-3 p-2.5 rounded-lg bg-slate-50 hover:bg-slate-100 cursor-pointer">
-                        <input type="checkbox" class="w-4 h-4 text-red-600 rounded">
-                        <span>Rekap Setoran & Closing Kasir</span>
-                    </label>
+            <div class="card">
+                <div class="section-header">
+                    <h2 class="section-title">Checklist Operasional Toko</h2>
                 </div>
+                <label class="checklist-item"><input type="checkbox" checked> Opening & Briefing Pagi (09:00)</label>
+                <label class="checklist-item"><input type="checkbox" checked> Cek Kebersihan Display Box & POSM</label>
+                <label class="checklist-item"><input type="checkbox"> Stock Opname Harian Fast-Moving</label>
+                <label class="checklist-item"><input type="checkbox"> Rekap Setoran & Closing Kasir</label>
             </div>
         </section>
 
-        <!-- Tabel Kinerja Detail Karyawan -->
-        <section class="bg-white rounded-xl shadow-sm overflow-hidden">
-            <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row justify-between sm:items-center gap-2">
+        <!-- Tabel Kinerja Tim -->
+        <section class="card">
+            <div class="table-header">
                 <div>
-                    <h2 class="text-base font-bold text-slate-700">Laporan Kinerja Individu Tim</h2>
-                    <p class="text-xs text-slate-400">Ringkasan kontribusi penjualan dan instalasi bengkel</p>
+                    <h2 class="section-title">Laporan Kinerja Individu Tim</h2>
+                    <p class="kpi-sub">Ringkasan kontribusi penjualan dan instalasi bengkel</p>
                 </div>
-                <a href="#" class="text-xs bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-medium text-center">
-                    + Buka Google Sheets Input Data
-                </a>
+                <a href="#" class="btn-red">+ Buka Google Sheets Input Data</a>
             </div>
-            
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
+            <div class="table-wrapper">
+                <table>
                     <thead>
-                        <tr class="bg-slate-50 text-slate-500 text-xs uppercase">
-                            <th class="py-3 px-6">Nama Karyawan</th>
-                            <th class="py-3 px-6">Posisi</th>
-                            <th class="py-3 px-6">Omzet / Output</th>
-                            <th class="py-3 px-6">Target</th>
-                            <th class="py-3 px-6">Status KPI</th>
+                        <tr>
+                            <th>Nama Karyawan</th>
+                            <th>Posisi</th>
+                            <th>Omzet / Output</th>
+                            <th>Target</th>
+                            <th>Status KPI</th>
                         </tr>
                     </thead>
-                    <tbody id="staff-table-body" class="divide-y divide-slate-100 text-sm">
-                        <!-- Data diisi otomatis oleh JavaScript di bawah -->
-                    </tbody>
+                    <tbody id="staff-table-body"></tbody>
                 </table>
             </div>
         </section>
-
     </main>
 
-    <!-- Script Data & Grafik (Bagian ini yang paling mudah Anda edit angkanya) -->
     <script>
-        // 1. DATA KARYAWAN (Edit angka & nama di sini sesuai tim Anda)
         const dataKaryawan = [
             { nama: "Andi Pratama", posisi: "Senior Sales", pencapaian: 68500000, target: 75000000, satuan: "Rp" },
             { nama: "Budi Santoso", posisi: "Sales Counter", pencapaian: 54200000, target: 65000000, satuan: "Rp" },
@@ -137,41 +155,30 @@
             { nama: "Fajar Nugroho", posisi: "Mekanik Instalasi", pencapaian: 54, target: 60, satuan: "Unit" }
         ];
 
-        // 2. RENDER TABEL KARYAWAN OTOMATIS
         const tableBody = document.getElementById('staff-table-body');
         dataKaryawan.forEach(staf => {
             const persen = Math.round((staf.pencapaian / staf.target) * 100);
-            const formatAngka = (val, satuan) => satuan === "Rp" 
-                ? "Rp " + val.toLocaleString('id-ID') 
-                : val + " Motor";
-
-            const badgeColor = persen >= 90 ? "bg-emerald-100 text-emerald-700" 
-                             : persen >= 75 ? "bg-amber-100 text-amber-700" 
-                             : "bg-red-100 text-red-700";
+            const formatAngka = (val, satuan) => satuan === "Rp" ? "Rp " + val.toLocaleString('id-ID') : val + " Motor";
+            const badgeClass = persen >= 90 ? "badge-green" : persen >= 75 ? "badge-amber" : "badge-red";
 
             tableBody.innerHTML += `
-                <tr class="hover:bg-slate-50">
-                    <td class="py-3.5 px-6 font-medium text-slate-800">${staf.nama}</td>
-                    <td class="py-3.5 px-6 text-slate-500">${staf.posisi}</td>
-                    <td class="py-3.5 px-6 font-semibold">${formatAngka(staf.pencapaian, staf.satuan)}</td>
-                    <td class="py-3.5 px-6 text-slate-500">${formatAngka(staf.target, staf.satuan)}</td>
-                    <td class="py-3.5 px-6">
-                        <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${badgeColor}">
-                            ${persen}% Tercapai
-                        </span>
-                    </td>
+                <tr>
+                    <td><strong>${staf.nama}</strong></td>
+                    <td>${staf.posisi}</td>
+                    <td><strong>${formatAngka(staf.pencapaian, staf.satuan)}</strong></td>
+                    <td>${formatAngka(staf.target, staf.satuan)}</td>
+                    <td><span class="badge ${badgeClass}">${persen}% Tercapai</span></td>
                 </tr>
             `;
         });
 
-        // 3. RENDER GRAFIK PERSENTASE KPI (Chart.js)
         const ctx = document.getElementById('staffChart').getContext('2d');
         new Chart(ctx, {
             type: 'bar',
             data: {
                 labels: dataKaryawan.map(s => s.nama),
                 datasets: [{
-                    label: 'Persentase Pencapaian Target (%)',
+                    label: 'Pencapaian (%)',
                     data: dataKaryawan.map(s => Math.round((s.pencapaian / s.target) * 100)),
                     backgroundColor: '#dc2626',
                     borderRadius: 6
@@ -180,12 +187,8 @@
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                scales: {
-                    y: { beginAtZero: true, max: 110 }
-                },
-                plugins: {
-                    legend: { display: false }
-                }
+                scales: { y: { beginAtZero: true, max: 110 } },
+                plugins: { legend: { display: false } }
             }
         });
     </script>
